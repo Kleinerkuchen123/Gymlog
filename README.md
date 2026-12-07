@@ -1,7 +1,7 @@
 # Gym-Log McFit Bayreuth
 
 Trainings-Tracker: Besuche zählen, Geräte, Gewicht und Wiederholungen eintragen, Fortschritt ansehen.
-Läuft über GitHub Pages, die Daten liegen in Firebase (Firestore) und werden mit Google-Anmeldung geschützt.
+Läuft über GitHub Pages, die Daten liegen in Firebase (Realtime Database) und werden mit Google-Anmeldung geschützt.
 
 ## Dateien
 
@@ -11,7 +11,7 @@ Läuft über GitHub Pages, die Daten liegen in Firebase (Firestore) und werden m
 | `app.js` | Die ganze Logik: Training, Verlauf, Fortschritt, Geräte |
 | `store-firebase.js` | Speichern und Laden über Firebase |
 | `firebase-config.js` | **Deine** Firebase-Daten – musst du ausfüllen |
-| `firestore.rules` | Sicherheitsregeln: Jeder sieht nur seine eigenen Daten |
+| `database.rules.json` | Sicherheitsregeln: Jeder sieht nur seine eigenen Daten |
 
 ## Einrichtung (einmalig, ca. 10 Minuten)
 
@@ -27,8 +27,8 @@ Läuft über GitHub Pages, die Daten liegen in Firebase (Firestore) und werden m
    Dann unter *Authentication → Einstellungen → Autorisierte Domains* → `kleinerkuchen123.github.io` hinzufügen.
 
 4. **Datenbank anlegen**
-   *Build → Firestore Database → Datenbank erstellen* → Standort `eur3 (europe-west)` → im **Produktionsmodus** starten.
-   Danach Reiter *Regeln* → den Inhalt von `firestore.rules` reinkopieren → *Veröffentlichen*.
+   *Build → Realtime Database → Datenbank erstellen* → Standort Europa → im **gesperrten Modus** starten.
+   Danach Reiter *Regeln* → den Inhalt von `database.rules.json` reinkopieren → *Veröffentlichen*.
 
 5. **GitHub Pages einschalten**
    Im Repo: *Settings → Pages → Source: Deploy from a branch → Branch `main`, Ordner `/ (root)` → Save.*

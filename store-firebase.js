@@ -1,30 +1,33 @@
-/* Speichert dein Training in Firebase (Firestore), damit Handy und PC dasselbe sehen.
-   Pfad: users/<deine-uid>/workouts/<id>  und  users/<deine-uid>  (Einstellungen) */
+/* Speichert dein Training in der Firebase Realtime Database, damit Handy und PC dasselbe sehen.
+   Pfade: users/<deine-uid>/settings, users/<deine-uid>/workouts/<id>, users/<deine-uid>/photos/<id> */
 window.GymStore=(()=>{
-  let fs=null,uid=null,cb=null,unsub=[];
-  const user=()=>fs.collection("users").doc(uid);
+  let db=null,uid=null,cb=null,refs=[];
+  const r=p=>db.ref("users/"+uid+"/"+p);
   const ok=()=>cb.status("Gespeichert ✓"),bad=e=>cb.status("Speichern fehlgeschlagen ("+(e&&e.code||"Fehler")+")");
+  /* Realtime Database speichert leere Listen nicht – hier wieder ergänzen */
+  const fix=(id,w)=>{if(!w||typeof w!=="object")return null;const items=Array.isArray(w.items)?w.items:Object.values(w.items||{});
+    return{...w,id,end:w.end||null,items:items.filter(Boolean).map(it=>({...it,sets:Array.isArray(it.sets)?it.sets:Object.values(it.sets||{})}))}};
   return{
     start(c){cb=c;
       if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith("HIER")){
         cb.auth("none");cb.status("Firebase noch nicht eingerichtet – speichert nur auf diesem Gerät");return}
-      firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore();
+      firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();
+      db.ref(".info/connected").on("value",s=>{if(uid)cb.status(s.val()?"Synchronisiert ✓":"Offline – wird später gespeichert")});
       firebase.auth().onAuthStateChanged(u=>{
-        unsub.forEach(f=>f());unsub=[];
+        refs.forEach(x=>x.off());refs=[];
         if(!u){uid=null;cb.auth("out");cb.status("Nicht angemeldet");return}
         uid=u.uid;cb.auth("in");cb.status("Verbinde …");
-        unsub.push(user().onSnapshot(s=>{if(s.exists)cb.s(s.data())},()=>{}));
-        unsub.push(user().collection("photos").onSnapshot(s=>{const p={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.url==="string")p[d.id]=v.url});cb.p(p)},()=>{}));
-        unsub.push(user().collection("workouts").onSnapshot({includeMetadataChanges:true},s=>{
-          cb.status(s.metadata.hasPendingWrites?"Speichert …":s.metadata.fromCache?"Offline – wird später gespeichert":"Synchronisiert ✓");
-          const w={};s.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.items))w[d.id]={...v,id:d.id}});cb.w(w);
-        },e=>cb.status("Fehler beim Laden ("+e.code+")")));
+        const st=r("settings"),wo=r("workouts"),ph=r("photos");refs=[st,wo,ph];
+        st.on("value",s=>{if(s.exists())cb.s(s.val())});
+        ph.on("value",s=>{const v=s.val()||{},p={};for(const k in v)if(v[k]&&typeof v[k].url==="string")p[k]=v[k].url;cb.p(p)});
+        wo.on("value",s=>{const v=s.val()||{},w={};for(const k in v){const x=fix(k,v[k]);if(x)w[k]=x}cb.w(w);cb.status("Synchronisiert ✓")},
+          e=>cb.status("Fehler beim Laden ("+(e&&e.code||"Regeln prüfen")+")"));
       });
     },
-    saveW(w){if(uid)user().collection("workouts").doc(w.id).set(w).then(ok,bad)},
-    delW(id){if(uid)user().collection("workouts").doc(id).delete().then(ok,bad)},
-    savePhoto(id,url){if(!uid)return;const r=user().collection("photos").doc(id);(url?r.set({url}):r.delete()).then(ok,bad)},
-    saveS(s){if(uid)user().set(s).then(ok,bad)},
+    saveW(w){if(uid)r("workouts/"+w.id).set(JSON.parse(JSON.stringify(w))).then(ok,bad)},
+    delW(id){if(uid)r("workouts/"+id).remove().then(ok,bad)},
+    saveS(s){if(uid)r("settings").set(s).then(ok,bad)},
+    savePhoto(id,url){if(uid)(url?r("photos/"+id).set({url}):r("photos/"+id).remove()).then(ok,bad)},
     login(){return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())},
     logout(){firebase.auth().signOut()}
   };
