@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym-Log McFit Bayreuth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kurz, motivierend, wie ein Trainingsbuch am Gerät – nichts Überflüssiges.
+   IDEA: Hantelscheiben. Jede Muskelgruppe hat ihre Scheibenfarbe (rot, blau, grün, gelb …).
+   PICTURE: Wochen-Raster aus "Scheiben" + große Besuchszahl; im Training die Satzliste selbst.
+   COLOUR and TYPE: Betonboden hell / Gummiboden dunkel, Scheibenrot als Akzent; Barlow Condensed + Barlow.
+   LAYOUT: Tabs oben, eine Spalte am Handy, zwei Spalten ab 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ebe9e4,#121212);--card:light-dark(#fbfaf8,#1d1d1d);--ink:light-dark(#151515,#f1efea);--mute:light-dark(#5d5a55,#a9a59d);--line:light-dark(#d6d2ca,#2e2e2e);--red:#d7362b;--empty:light-dark(#dcd8cf,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,6vw,50px);font-weight:800}
+header h1 span{color:var(--red)}
+.sub{color:var(--mute);font-size:15px}
+#sync{font-size:13px;color:var(--mute)}#acct{display:flex;align-items:center;gap:8px}#logout{min-height:36px;font-size:14px}
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;z-index:9}#login[hidden]{display:none}#login .card{max-width:420px;text-align:center}#login h2{font-size:36px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 16px;border-radius:999px;border:1px solid var(--line);font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>Gym-Log <span>McFit Bayreuth</span></h1>
+      <div class="sub">Rund um die Uhr geöffnet · Personal meist 8–22 Uhr vor Ort</div>
+    </div>
+    <div id="acct"><span id="sync">Lade …</span> <button id="logout" hidden>Abmelden</button></div>
+  </div>
+  <nav aria-label="Bereiche">
+    <a href="#heute">Training</a><a href="#verlauf">Verlauf</a><a href="#fortschritt">Fortschritt</a><a href="#geraete">Geräte</a>
+  </nav>
+</header>
+
+<style>
+main{padding:14px 0 60px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:800 clamp(34px,6vw,48px)/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:14px;color:var(--mute)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:14px;overflow-x:auto}
+.heat i{width:clamp(14px,2.6vw,22px);aspect-ratio:1;border-radius:50%;background:var(--empty);display:block}
+.heat i.v{background:var(--red);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.heat i.t{outline:2px solid var(--ink);outline-offset:1px}
+.heat i.f{opacity:.25}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+.goal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+.goal select{width:auto}
+.bar{height:12px;border-radius:6px;background:var(--empty);overflow:hidden;margin-top:6px}
+.bar div{height:100%;background:var(--red);transition:width .4s}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.tpl button{text-align:left;padding:10px 12px;height:auto}
+.tpl small{display:block;color:var(--mute);font-size:13px}
+.big{font-size:18px;min-height:56px;width:100%;margin-top:12px}
+.tip{font-size:14px;color:var(--mute);margin-top:12px}
+.cyc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.cyc span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mute)}.cyc span.on{background:var(--red);border-color:var(--red);color:#fff}
+.plan{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.plan b{font-size:13px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}.plan b.done{background:var(--c);border-color:var(--c);color:#fff}
+#rest{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg)}#rest b{font:800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#rest.over b{color:var(--red)}#rest[hidden]{display:none}
+</style>
+<div id="login" hidden><div class="card"><h2>Gym-Log</h2><p class="sub">Melde dich mit Google an, damit dein Training auf Handy und PC gleich ist.</p><button class="pri big" id="loginBtn">Mit Google anmelden</button><p class="sub" id="loginErr"></p></div></div>
+<input type="file" accept="image/*" id="photoIn" hidden>
+<div id="zoom" hidden><figure><img id="zoomImg" alt=""><figcaption id="zoomCap"></figcaption><button id="zoomClose">Schließen</button></figure></div>
+<main class="wrap">
+
+<section id="v-heute" class="view">
+  <div id="noActive" class="grid two">
+    <div class="card">
+      <h2 style="font-size:30px">Deine Besuche</h2>
+      <div class="stats" id="stats" style="margin-top:12px"></div>
+      <div class="goal">Wochenziel:
+        <select id="goalSel" aria-label="Wochenziel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        Besuche · <span id="goalTxt"></span></div>
+      <div class="bar"><div id="goalBar" style="width:0"></div></div>
+      <div class="heat" id="heat" aria-label="Besuche der letzten 20 Wochen"></div>
+      <div class="legend">Letzte 20 Wochen · jede Spalte = eine Woche (Mo oben) · rot = im Gym gewesen</div>
+    </div>
+    <div class="card">
+      <div class="sub">Dein Rhythmus: Upper → Lower → Pause → wieder von vorn</div>
+      <div class="cyc" id="cycle"></div>
+      <h2 id="todayH" style="font-size:40px;margin-top:10px"></h2>
+      <p class="sub" id="todayP" style="margin:6px 0 0"></p>
+      <button class="pri big" id="startToday"></button>
+      <div class="sub" style="margin-top:14px">Oder eine andere Einheit:</div>
+      <div class="tpl" id="tpl"></div>
+      <button class="big" id="startEmpty">Leeres Training starten</button>
+      <p class="tip">Tipp: Vorher 5–10 Minuten aufwärmen, z. B. zu Hause auf dem Laufband, und an jedem Gerät 1–2 leichte Aufwärmsätze machen (die zählen nicht zu den Arbeitssätzen). Saubere Technik ist wichtiger als viel Gewicht – lieber leichter anfangen und langsam steigern. Bei Fragen zu einem Gerät einfach das Personal im Studio fragen.</p>
+    </div>
+  </div>
+
+<style>
+.run-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.run-h h2{font-size:clamp(30px,5vw,42px)}
+#clock{font:800 clamp(30px,5vw,42px)/1 "Barlow Condensed",sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.ex{border-left:8px solid var(--c,#888);margin-top:12px}
+.ex-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ex-h h3{font-size:24px}
+.grp{font-size:13px;color:var(--mute)}
+.last{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.set{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;font-weight:600;white-space:nowrap}
+.set button{min-height:32px;width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.add label{font-size:13px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);min-width:44px}
+.addEx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.endrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.endrow button{flex:1}
+</style>
+  <div id="active" hidden>
+    <div class="card">
+      <div class="run-h"><h2 id="runTitle">Training läuft</h2><div id="clock">0:00</div></div>
+      <div class="sub" id="runSub"></div>
+      <div id="rest" hidden><span>Pause</span><b id="restT">0:00</b><span id="restL" class="sub"></span><button id="restSkip" style="margin-left:auto">Pause beenden</button></div>
+    </div>
+    <div id="exList"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="addEx">
+        <select id="exPick" aria-label="Gerät oder Übung wählen"></select>
+        <button class="pri" id="exAdd">+ Übung</button>
+      </div>
+      <div class="endrow">
+        <button class="pri" id="finish">Training beenden</button>
+        <button id="discard">Verwerfen</button>
+      </div>
+      <div id="discardAsk" hidden style="margin-top:10px">Wirklich löschen? <button id="discardYes">Ja, verwerfen</button> <button id="discardNo">Nein</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.wk{margin-top:10px}
+.wk summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px}
+.wk summary::-webkit-details-marker{display:none}
+.wk h3{font-size:22px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.wk ul{margin:10px 0 0;padding-left:18px}
+.wk li{margin:4px 0}
+.empty{color:var(--mute);text-align:center;padding:36px 10px}
+</style>
+<section id="v-verlauf" class="view">
+  <h2 style="font-size:34px">Verlauf</h2>
+  <div id="hist"></div>
+</section>
+
+<style>
+.fig{position:relative;min-height:300px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{fill:var(--mute);font:13px Barlow,sans-serif}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+</style>
+<section id="v-fortschritt" class="view">
+  <div class="card">
+    <h2 style="font-size:34px">Fortschritt</h2>
+    <select id="progPick" aria-label="Gerät wählen" style="margin-top:12px"></select>
+    <div id="progBody"></div>
+  </div>
+</section>
+
+<style>
+.mg{margin-top:14px}
+.mg h3{font-size:24px;display:flex;align-items:center;gap:8px}
+.mg h3 i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px}
+.m{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.m small{color:var(--mute);display:block;font-size:13px}.m p{margin:4px 0 0;font-size:14px}
+.pic{display:block;width:100%;aspect-ratio:4/3;background:var(--bg);border-radius:10px;color:var(--ink)}
+.pic svg{width:100%;height:100%;display:block}
+.flink{font-size:14px;color:var(--ink);text-underline-offset:3px;display:inline-block;margin-top:4px}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px}button.pic{padding:0;border:0;min-height:0;cursor:zoom-in;aspect-ratio:3/4}
+.phb{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.lnk{min-height:36px;padding:0 10px;font-size:14px;border-radius:999px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px;z-index:10}#zoom figure{margin:0;max-width:min(92vw,720px);text-align:center;color:#fff}#zoom img{max-width:100%;max-height:78vh;border-radius:12px}#zoom button{margin-top:10px;background:#fff;color:#111}
+.ex-h .pic{width:110px;flex:none}.ex-t{display:flex;gap:12px;align-items:flex-start}
+.howto{font-size:14px;margin:6px 0 0}
+.newm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.newm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.newm input{grid-column:1/-1}}
+</style>
+<section id="v-geraete" class="view">
+  <div class="card">
+    <h2 style="font-size:34px">Geräte &amp; Übungen</h2>
+    <p class="sub" style="margin:6px 0 0">Typische Geräte in einem McFit-Studio. Hier stehen nur die Geräte aus deinem Upper/Lower-Plan. Tipp: Mach im Studio von jedem Gerät ein Foto („Foto machen“) – dann erkennst du es sofort wieder. Fehlt ein Gerät, füg es hier hinzu.</p>
+    <div class="newm">
+      <input id="nmName" placeholder="Name, z. B. Hackenschmidt" aria-label="Name des Geräts">
+      <select id="nmGrp" aria-label="Muskelgruppe"></select>
+      <select id="nmType" aria-label="Art"><option value="k">Gewicht + Wdh.</option><option value="z">Sekunden</option></select>
+      <button class="pri" id="nmAdd">Hinzufügen</button>
+    </div>
+  </div>
+  <div id="mlist"></div>
+</section>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>window.GYM_PHOTOS={"trizeps-ext": "img/kabelzug.jpg", "facepull": "img/kabelzug.jpg", "kabelcross": "img/kabelzug.jpg", "bizeps": "img/bizeps.jpg", "latzug": "img/latzug.jpg", "butterfly": "img/butterfly.jpg", "upperbackrow": "img/upperbackrow.jpg", "schulterpresse": "img/schulterpresse.jpg", "brustpresse": "img/brustpresse.jpg", "seitheben": "img/seitheben.jpg", "preacher": "img/bizeps.jpg"};</script>
+<script src="store-firebase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
